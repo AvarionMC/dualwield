@@ -168,7 +168,8 @@ def prepare_build_tools():
 if __name__ == '__main__':
     prepare_build_tools()
 
-    for directory in __root__.glob('v1_*'):
+    # Reversed, so that 1.9.4 comes before 1.9: only 1.9.4 still finds the bungeecord-chat version that both need.
+    for directory in sorted(__root__.glob('v1_*'), reverse=True):
         logger.info("Found directory '%s'", directory.name)
         spigot_needed, full_version = find_version_to_build(directory)
 
