@@ -5,10 +5,10 @@ Steps:
 - run the script
 - copy/paste the output in the "build_remapped_jars.py" script
 """
+
 import json
 import re
 from pathlib import Path
-from pprint import pprint
 
 import requests
 
@@ -78,7 +78,10 @@ txt = """
 
 
 def natural_sort_key(s):
-    return [int(text) if text.isdigit() else text.lower() for text in re.split('([0-9]+)', s)]
+    return [
+        int(text) if text.isdigit() else text.lower()
+        for text in re.split("([0-9]+)", s)
+    ]
 
 
 def _retrieve_versions() -> dict:
@@ -89,10 +92,10 @@ def _retrieve_versions() -> dict:
         json_file = fields[0]
         size = int(fields[-1])
 
-        if '-' in json_file:  # -pre, -rc, ... -> Not interested!
+        if "-" in json_file:  # -pre, -rc, ... -> Not interested!
             continue
 
-        target = Path(__file__).parent / '.cache' / json_file
+        target = Path(__file__).parent / ".cache" / json_file
         if not target.exists() or target.stat().st_size != size:
             print(" > Working on:", json_file)
             target.parent.mkdir(exist_ok=True, parents=True)
@@ -133,9 +136,9 @@ def _convert_java_class_version_to_java_version(nr1, nr2) -> tuple[int, int]:
     return version_table[nr1], version_table[nr2]
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     versions = _retrieve_versions()
     for version in sorted(versions, key=natural_sort_key):
         data = versions[version]
-        min_max = data.get('javaVersions', [51, 52])
+        min_max = data.get("javaVersions", [51, 52])
         print(f'"{version}": {_convert_java_class_version_to_java_version(*min_max)},')

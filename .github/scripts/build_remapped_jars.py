@@ -28,16 +28,18 @@ Java Versions:
     public static final JavaVersion JAVA_22 = new JavaVersion( "Java 22", 66 );
 
 """
+
 import logging
 import os
 import re
 import subprocess
-from functools import lru_cache
 from pathlib import Path
 
 import requests
 
-logging.basicConfig(format="[%(asctime)s] [%(levelname)s] %(message)s", level=logging.INFO)
+logging.basicConfig(
+    format="[%(asctime)s] [%(levelname)s] %(message)s", level=logging.INFO
+)
 logger = logging.getLogger(__name__)
 
 java_versions_needed = {
@@ -94,40 +96,54 @@ java_versions_needed = {
 }
 __dir__ = Path(__file__).parent.resolve().absolute()
 __root__ = __dir__.parent.parent
-m2_buildtools = Path.home().joinpath('.m2/BuildTools.jar').resolve().absolute()
+m2_buildtools = Path.home().joinpath(".m2/BuildTools.jar").resolve().absolute()
 
 
 def find_version_to_build(directory: Path) -> tuple[str, str]:
-    pom = directory.joinpath('pom.xml').read_text()
-    return re.search(r'<spigot.version>\s*((.*)-R0.1-SNAPSHOT)\s*</spigot.version>', pom).groups()
+    pom = directory.joinpath("pom.xml").read_text()
+    return re.search(
+        r"<spigot.version>\s*((.*)-R0.1-SNAPSHOT)\s*</spigot.version>", pom
+    ).groups()
 
 
 def get_java_path(version: str) -> str:
-    versions = version.split('.')
+    versions = version.split(".")
     min_java, max_java = -1, -1
 
-    for version_needed in [version, ".".join(versions[:3]), ".".join(versions[:2]), versions[1]]:
+    for version_needed in [
+        version,
+        ".".join(versions[:3]),
+        ".".join(versions[:2]),
+        versions[1],
+    ]:
         if version_needed not in java_versions_needed:
             continue
 
         min_java, max_java = java_versions_needed[version_needed]
 
         for java_version in range(min_java, max_java + 1):
-            java_path = os.getenv(f'JAVA_HOME_{java_version}_X64')
+            java_path = os.getenv(f"JAVA_HOME_{java_version}_X64")
             if java_path:
-                return java_path + '/bin/java'
+                return java_path + "/bin/java"
 
-            alternative = Path(f"/usr/lib/jvm/java-{java_version}-openjdk-amd64/bin/java")
+            alternative = Path(
+                f"/usr/lib/jvm/java-{java_version}-openjdk-amd64/bin/java"
+            )
             if alternative.exists():
                 return str(alternative)
 
         break  # First one should stop the loop for searching!
 
-    raise Exception(f"No JAVA_HOME found for version {version}, I need something between '{min_java}' and '{max_java}'")
+    raise Exception(
+        f"No JAVA_HOME found for version {version}, I need something between '{min_java}' and '{max_java}'"
+    )
 
 
 def run_build_tools(version: str, spigot_needed: str) -> None:
-    m2_location = Path.home() / f'.m2/repository/org/spigotmc/spigot/{spigot_needed}/spigot-{spigot_needed}.jar'
+    m2_location = (
+        Path.home()
+        / f".m2/repository/org/spigotmc/spigot/{spigot_needed}/spigot-{spigot_needed}.jar"
+    )
     if m2_location.exists():
         logger.info(" > Already built.")
         return
@@ -138,17 +154,17 @@ def run_build_tools(version: str, spigot_needed: str) -> None:
         m2_buildtools,
         "--remapped",
         "--rev",
-        version
+        version,
     ]
 
     log = __dir__ / f"log.{version}.txt"
     with open(log, "w") as file:
-        logger.info(f" > .. building")
+        logger.info(" > .. building")
         result = subprocess.run(command, stdout=file, stderr=subprocess.STDOUT)
     if result.returncode:
         print(log.read_text()[-5000:])
         raise SystemExit(f"BuildTools failed for {version}")
-    logger.info(f" > .. finished")
+    logger.info(" > .. finished")
 
 
 def prepare_build_tools():
@@ -158,20 +174,22 @@ def prepare_build_tools():
         return
 
     logging.info(" .. downloading")
-    response = requests.get('https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar')
+    response = requests.get(
+        "https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar"
+    )
     m2_buildtools.write_bytes(response.content)
     logging.info(" .. done")
 
     return m2_buildtools
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     prepare_build_tools()
 
     # Reversed, so that 1.9.4 comes before 1.9: only 1.9.4 still finds the bungeecord-chat version that both need.
-    for directory in sorted(__root__.glob('v1_*'), reverse=True):
+    for directory in sorted(__root__.glob("v1_*"), reverse=True):
         logger.info("Found directory '%s'", directory.name)
         spigot_needed, full_version = find_version_to_build(directory)
 
-        logger.info(f" > Corresponding spigot version: %s", full_version)
+        logger.info(" > Corresponding spigot version: %s", full_version)
         run_build_tools(version=full_version, spigot_needed=spigot_needed)
