@@ -28,8 +28,8 @@ GeyserOptionalPack/issues/40
 
 
 # Event API:
-* [OffHandAttackEvent](https://github.com/AvarionMC/dualwield/blob/master/core/src/main/java/org/avarion/dualwield/event/OffHandAttackEvent.java)
-* [OffHandBlockBreakEvent](https://github.com/AvarionMC/dualwield/blob/master/core/src/main/java/org/avarion/dualwield/event/OffHandBlockBreakEvent.java)
+* [OffHandAttackEvent](https://github.com/AvarionMC/dualwield/blob/main/core/src/main/java/org/avarion/dualwield/event/OffHandAttackEvent.java)
+* [OffHandBlockBreakEvent](https://github.com/AvarionMC/dualwield/blob/main/core/src/main/java/org/avarion/dualwield/event/OffHandBlockBreakEvent.java)
 
 
 # `pom.xml` inclusions for Maven
