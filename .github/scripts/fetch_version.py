@@ -59,9 +59,11 @@ txt = """
 1.20.2.json                                        05-Dec-2023 16:43                 353
 1.20.3.json                                        23-Apr-2024 15:25                 353
 1.20.4.json                                        23-Apr-2024 15:25                 353
-1.20.5.json                                        28-May-2024 21:03                 353
-1.20.6.json                                        28-May-2024 21:03                 353
+1.20.5.json                                        08-Aug-2024 08:09                 357
+1.20.6.json                                        08-Aug-2024 08:09                 357
 1.20.json                                          21-Sep-2023 16:40                 353
+1.21.1.json                                        22-Oct-2024 15:21                 353
+1.21.json                                          22-Oct-2024 15:21                 353
 1.8.3.json                                         17-May-2015 09:44                 302
 1.8.4.json                                         10-Dec-2021 01:54                 315
 1.8.5.json                                         10-Dec-2021 01:54                 315
@@ -125,6 +127,7 @@ def _convert_java_class_version_to_java_version(nr1, nr2) -> tuple[int, int]:
         64: 20,
         65: 21,
         66: 22,
+        67: 23,
     }
 
     return version_table[nr1], version_table[nr2]

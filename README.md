@@ -10,8 +10,9 @@ Original code was released under GPLv3. So everything will be kept under the sam
 
 # Supports:
 
-* 1.9.\*, 1.10.\*, 1.11.\*, 1.12.\*, 1.13.\*, 1.14.\*, 1.15.\*, 1.16.\*, 1.17.\*, 1.18.\*, 1.19.\*, 1.20.\*
+* 1.9.\*, 1.10.\*, 1.11.\*, 1.12.\*, 1.13.\*, 1.14.\*, 1.15.\*, 1.16.\*, 1.17.\*, 1.18.\*, 1.19.\*, 1.20.\*, 1.21, 1.21.1
 * Spigot, Paper, Purpur, Pufferfish, Airplane, Tuinity, CraftBukkit, Mohist, Magma, CatServer, MultiPaper
+* Paper and servers based on it: up to 1.20.4
 * GeyserMC (Bedrock Players)
 * Forge/Bukkit Hybrid servers (Mohist, Magma, CatServer)
 

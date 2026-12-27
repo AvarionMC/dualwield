@@ -1,9 +1,12 @@
 package org.avarion.dualwield.nms;
 
+import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Multimap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -16,15 +19,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import org.bukkit.Sound;
-import org.bukkit.craftbukkit.v1_20_R4.CraftWorld;  // Correct R4! 1.20.6 has R4 as API version!!
-import org.bukkit.craftbukkit.v1_20_R4.entity.CraftEntity;  // Correct R4! 1.20.6 has R4 as API version!!
-import org.bukkit.craftbukkit.v1_20_R4.entity.CraftPlayer;  // Correct R4! 1.20.6 has R4 as API version!!
-import org.bukkit.craftbukkit.v1_20_R4.inventory.CraftItemStack;  // Correct R4! 1.20.6 has R4 as API version!!
+import org.bukkit.craftbukkit.v1_21_R1.CraftWorld;
+import org.bukkit.craftbukkit.v1_21_R1.entity.CraftEntity;
+import org.bukkit.craftbukkit.v1_21_R1.entity.CraftPlayer;
+import org.bukkit.craftbukkit.v1_21_R1.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
-public final class NMS_v1_20_R6 implements NMS {
+public final class NMS_v1_21_R1 implements NMS {
     @Override
     public void handAnimation(Player player, org.bukkit.inventory.EquipmentSlot equipmentSlot) {
         switch (equipmentSlot) {
@@ -49,7 +52,7 @@ public final class NMS_v1_20_R6 implements NMS {
 
     @Override
     public void blockCrackParticle(org.bukkit.block.Block block) {
-        block.getWorld().spawnParticle(org.bukkit.Particle.BLOCK_CRACK, block.getLocation().add(0.5, 0, 0.5),
+        block.getWorld().spawnParticle(org.bukkit.Particle.BLOCK, block.getLocation().add(0.5, 0, 0.5),
                 10, block.getBlockData());
     }
 
@@ -76,14 +79,14 @@ public final class NMS_v1_20_R6 implements NMS {
         return getItemStackAttribute(itemStack, Attributes.ATTACK_SPEED);
     }
 
-    private double getItemStackAttribute(org.bukkit.inventory.ItemStack itemStack, Attribute attribute) {
+    private double getItemStackAttribute(org.bukkit.inventory.ItemStack itemStack, Holder<Attribute> attribute) {
         if (itemStack.getAmount() != 0) {
             ItemStack craftItemStack = CraftItemStack.asNMSCopy(itemStack);
-            Multimap<Attribute, AttributeModifier> attributeMultimap = craftItemStack
-                    .getAttributeModifiers(EquipmentSlot.MAINHAND);
+            Multimap<Holder<Attribute>, AttributeModifier> attributeMultimap = ArrayListMultimap.create();
+            craftItemStack.forEachModifier(EquipmentSlot.MAINHAND, attributeMultimap::put);
             AttributeModifier attributeModifier = Iterables.getFirst(attributeMultimap.get(attribute), null);
 
-            return attributeModifier != null ? attributeModifier.amount : 0;
+            return attributeModifier != null ? attributeModifier.amount() : 0;
         }
 
         return 0;
@@ -94,7 +97,7 @@ public final class NMS_v1_20_R6 implements NMS {
         try {
             ServerLevel serverLevel = ((CraftWorld) block.getWorld()).getHandle();
             Block nmsBlock = serverLevel.getBlockState(new BlockPos(block.getX(), block.getY(), block.getZ())).getBlock();
-            SoundType soundType = nmsBlock.getSoundType(nmsBlock.defaultBlockState());
+            SoundType soundType = nmsBlock.defaultBlockState().getSoundType();
 
             return Sound.valueOf(soundType.getHitSound().getLocation().getPath().toUpperCase()
                     .replace(".", "_"));
@@ -117,6 +120,10 @@ public final class NMS_v1_20_R6 implements NMS {
         return player.breakBlock(block);
     }
 
+    private ResourceLocation getModifierId(UUID uuid) {
+        return ResourceLocation.fromNamespaceAndPath("dualwield", uuid.toString());
+    }
+
     @Override
     public void setModifier(Player player, double damage, double speed, UUID uuid) {
         ServerPlayer serverPlayer = ((CraftPlayer) player).getHandle();
@@ -124,13 +131,13 @@ public final class NMS_v1_20_R6 implements NMS {
         AttributeInstance speedAttributeInstance = serverPlayer.getAttribute(Attributes.ATTACK_SPEED);
 
         if (damageAttributeInstance != null) {
-            damageAttributeInstance.addTransientModifier(new AttributeModifier(uuid, "Weapon modifier", damage,
-                    AttributeModifier.Operation.ADDITION));
+            damageAttributeInstance.addTransientModifier(new AttributeModifier(getModifierId(uuid), damage,
+                    AttributeModifier.Operation.ADD_VALUE));
         }
 
         if (speedAttributeInstance != null) {
-            speedAttributeInstance.addTransientModifier(new AttributeModifier(uuid, "Weapon modifier", speed,
-                    AttributeModifier.Operation.ADDITION));
+            speedAttributeInstance.addTransientModifier(new AttributeModifier(getModifierId(uuid), speed,
+                    AttributeModifier.Operation.ADD_VALUE));
         }
     }
 
@@ -141,11 +148,11 @@ public final class NMS_v1_20_R6 implements NMS {
         AttributeInstance speedAttributeInstance = serverPlayer.getAttribute(Attributes.ATTACK_SPEED);
 
         if (damageAttributeInstance != null) {
-            damageAttributeInstance.removeModifier(uuid);
+            damageAttributeInstance.removeModifier(getModifierId(uuid));
         }
 
         if (speedAttributeInstance != null) {
-            speedAttributeInstance.removeModifier(uuid);
+            speedAttributeInstance.removeModifier(getModifierId(uuid));
         }
     }
 

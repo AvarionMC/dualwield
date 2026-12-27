@@ -16,15 +16,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import org.bukkit.Sound;
-import org.bukkit.craftbukkit.v1_21_R1.CraftWorld;
-import org.bukkit.craftbukkit.v1_21_R1.entity.CraftEntity;
-import org.bukkit.craftbukkit.v1_21_R1.entity.CraftPlayer;
-import org.bukkit.craftbukkit.v1_21_R1.inventory.CraftItemStack;
+import org.bukkit.craftbukkit.v1_20_R3.CraftWorld;
+import org.bukkit.craftbukkit.v1_20_R3.entity.CraftEntity;
+import org.bukkit.craftbukkit.v1_20_R3.entity.CraftPlayer;
+import org.bukkit.craftbukkit.v1_20_R3.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
-public final class NMS_v1_21_R1 implements NMS {
+public final class NMS_v1_20_R3 implements NMS {
     @Override
     public void handAnimation(Player player, org.bukkit.inventory.EquipmentSlot equipmentSlot) {
         switch (equipmentSlot) {
@@ -83,7 +83,7 @@ public final class NMS_v1_21_R1 implements NMS {
                     .getAttributeModifiers(EquipmentSlot.MAINHAND);
             AttributeModifier attributeModifier = Iterables.getFirst(attributeMultimap.get(attribute), null);
 
-            return attributeModifier != null ? attributeModifier.amount : 0;
+            return attributeModifier != null ? attributeModifier.getAmount() : 0;
         }
 
         return 0;

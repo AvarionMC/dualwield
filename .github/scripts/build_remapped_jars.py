@@ -90,6 +90,7 @@ java_versions_needed = {
     "1.20.2": (17, 21),
     "1.20.4": (17, 22),
     "1.20.6": (21, 22),
+    "1.21.1": (21, 23),
 }
 __dir__ = Path(__file__).parent.resolve().absolute()
 __root__ = __dir__.parent.parent
