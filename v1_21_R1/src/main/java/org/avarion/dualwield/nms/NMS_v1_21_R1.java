@@ -24,6 +24,7 @@ import org.bukkit.craftbukkit.v1_21_R1.entity.CraftEntity;
 import org.bukkit.craftbukkit.v1_21_R1.entity.CraftPlayer;
 import org.bukkit.craftbukkit.v1_21_R1.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.PlayerInventory;
 
 import java.util.UUID;
 
@@ -158,6 +159,38 @@ public final class NMS_v1_21_R1 implements NMS {
 
     @Override
     public void attack(Player player, org.bukkit.entity.Entity entity) {
-        (((CraftPlayer) player).getHandle()).attack(((CraftEntity) entity).getHandle());
+        ServerPlayer serverPlayer = ((CraftPlayer) player).getHandle();
+        ItemStack weapon = serverPlayer.getMainHandItem();
+        ItemStack before = weapon.copy();
+        ItemStack otherItem = serverPlayer.getOffhandItem();
+
+        serverPlayer.attack(((CraftEntity) entity).getHandle());
+
+        ItemStack held = serverPlayer.getMainHandItem();
+
+        if (held == weapon || before.isEmpty()) {
+            return;
+        }
+
+        // During an off-hand attack EntityDamageByEntityListener replaces the items in both hands by copies. The server
+        // wears out the original weapon after that, and empties the other hand when the weapon breaks.
+        PlayerInventory inventory = player.getInventory();
+        boolean isSameItem = ItemStack.isSameItem(held, before);
+
+        if (weapon.isEmpty()) {
+            // It stays if another plugin has repaired or replaced it in the meantime.
+            if (isSameItem && held.getDamageValue() >= before.getDamageValue()) {
+                inventory.setItemInMainHand(null);
+            }
+
+            if (serverPlayer.getOffhandItem().isEmpty()) {
+                inventory.setItemInOffHand(CraftItemStack.asCraftMirror(otherItem));
+            }
+        } else if (ItemStack.matches(held, before)) {
+            inventory.setItemInMainHand(CraftItemStack.asCraftMirror(weapon));
+        } else if (isSameItem && weapon.getDamageValue() > before.getDamageValue()) {
+            // Another plugin has changed the copy, so that one only gets the wear.
+            held.setDamageValue(held.getDamageValue() + weapon.getDamageValue() - before.getDamageValue());
+        }
     }
 }
