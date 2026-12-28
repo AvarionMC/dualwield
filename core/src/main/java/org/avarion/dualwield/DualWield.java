@@ -55,10 +55,11 @@ public final class DualWield extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        versionManager = new VersionManager(this);
+
         if (setupNMS()) {
             instance = this;
             dualWieldManager = new DualWieldManager(this);
-            versionManager = new VersionManager(this);
 
             saveDefaultConfig();
             registerBStats();
@@ -143,16 +144,15 @@ public final class DualWield extends JavaPlugin {
 
     private boolean setupNMS() {
         try {
-            String version = getServer().getClass().getPackage().getName().split("\\.")[3];
-            Class<?> clazz = Class.forName("org.avarion.dualwield.nms.NMS_" + version);
+            Class<?> clazz = Class.forName("org.avarion.dualwield.nms.NMS_" + versionManager.getVersion());
 
             if (NMS.class.isAssignableFrom(clazz)) {
                 nms = (NMS) clazz.getDeclaredConstructor().newInstance();
             }
 
             return nms != null;
-        } catch (ArrayIndexOutOfBoundsException | ClassNotFoundException | InstantiationException |
-                 IllegalAccessException | NoSuchMethodException | InvocationTargetException ignored) {
+        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException |
+                 NoSuchMethodException | InvocationTargetException ignored) {
             return false;
         }
     }

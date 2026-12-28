@@ -18,6 +18,11 @@
         </dependency>
         <dependency>
             <groupId>org.avarion</groupId>
+            <artifactId>dualwield-paper</artifactId>
+            <version>${project.parent.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.avarion</groupId>
             <artifactId>dualwield-v1_21_R1</artifactId>
             <version>${project.parent.version}</version>
         </dependency>
