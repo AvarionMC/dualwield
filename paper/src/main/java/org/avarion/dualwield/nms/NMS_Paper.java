@@ -2,7 +2,6 @@ package org.avarion.dualwield.nms;
 
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Multimap;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Registry;
@@ -167,29 +166,40 @@ public final class NMS_Paper implements NMS {
     public void attack(Player player, Entity entity) {
         PlayerInventory inventory = player.getInventory();
         ItemStack weapon = inventory.getItemInMainHand();
+        ItemStack before = weapon.clone();
         ItemStack otherItem = inventory.getItemInOffHand().clone();
-        Material weaponType = weapon.getType();
 
         keepModifiers(player, () -> {
             player.attack(entity);
             return true;
         });
 
-        // During an off-hand attack EntityDamageByEntityListener replaces the items in both hands by copies. Since 1.21
-        // the server wears out the original weapon after that, and empties the other hand when the weapon breaks.
-        ItemStack copy = inventory.getItemInMainHand();
+        ItemStack held = inventory.getItemInMainHand();
 
-        if (copy.isEmpty() || copy.getType() != weaponType) {
+        if (before.isEmpty() || held.equals(weapon)) {
             return;
         }
 
+        // During an off-hand attack EntityDamageByEntityListener replaces the items in both hands by copies. Since 1.21
+        // the server wears out the original weapon after that, and empties the other hand when the weapon breaks.
+        boolean isSameItem = held.getType() == before.getType();
+
         if (weapon.isEmpty()) {
-            inventory.setItemInMainHand(null);
-            inventory.setItemInOffHand(otherItem);
-        } else if (getWear(weapon) > getWear(copy)) {
-            ItemMeta itemMeta = copy.getItemMeta();
-            ((Damageable) itemMeta).setDamage(getWear(weapon));
-            copy.setItemMeta(itemMeta);
+            // It stays if another plugin has repaired or replaced it in the meantime.
+            if (isSameItem && getWear(held) >= getWear(before)) {
+                inventory.setItemInMainHand(null);
+            }
+
+            if (inventory.getItemInOffHand().isEmpty()) {
+                inventory.setItemInOffHand(otherItem);
+            }
+        } else if (held.equals(before)) {
+            inventory.setItemInMainHand(weapon);
+        } else if (isSameItem && getWear(weapon) > getWear(before)) {
+            // Another plugin has changed the copy, so that one only gets the wear.
+            ItemMeta itemMeta = held.getItemMeta();
+            ((Damageable) itemMeta).setDamage(getWear(held) + getWear(weapon) - getWear(before));
+            held.setItemMeta(itemMeta);
         }
     }
 
