@@ -1,3 +1,10 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json"
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "NMS_Paper is compiled against an old API on purpose: that is what keeps it working on the old versions",
+      "matchPackageNames": ["io.papermc.paper:paper-api"],
+      "enabled": false
+    }
+  ]
 }
